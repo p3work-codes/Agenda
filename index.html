@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Diária — Luana &amp; Paulo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --surface: #F7F8FA;
+      --ink: #111418;
+      --ink2: #2E343D;
+      --mute: #525B68;
+      --hair: #DCE1E7;
+      --accent: #7A1C2E;
+      --accent-text: #651424;
+      --accent-2: #1E3F7A;
+      --accent-2-text: #173363;
+      --tint-1: #FAF2F4;
+      --tint-2: #F3F6FA;
+      --ok: #145A4D;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px clamp(16px, 5vw, 64px) 84px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .header-copy {
+      max-width: 66ch;
+    }
+
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .date-line {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mute);
+      text-transform: capitalize;
+    }
+
+    .date-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink2);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: #ECEFF3;
+      border-color: #C4CCD6;
+    }
+
+    .date-input {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink2);
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .header-motif {
+      flex-shrink: 0;
+      width: 116px;
+      height: 68px;
+    }
+
+    .sync-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink2);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .sync-pill:hover {
+      background: #ECEFF3;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mute);
+    }
+
+    .sync-pill.online {
+      background: #EEF7F4;
+      border-color: #B7DCD1;
+      color: var(--ok);
+    }
+
+    .sync-pill.online .sync-dot {
+      background: var(--ok);
+    }
+
+    .sync-pill.error {
+      background: var(--tint-1);
+      border-color: #E5BDC5;
+      color: var(--accent-text);
+    }
+
+    .sync-pill.error .sync-dot {
+      background: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--hair);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mute);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(17, 20, 24, 0.08);
+    }
+
+    .export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Quick Chat Box */
+    .chat-box {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .chat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .chat-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    .target-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--hair);
+      background: var(--paper);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill-btn.active-luana {
+      background: var(--tint-1);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .pill-btn.active-paulo {
+      background: var(--tint-2);
+      border-color: var(--accent-2);
+      color: var(--accent-2-text);
+    }
+
+    .pill-btn.active-shared {
+      background: #ECEFF3;
+      border-color: var(--ink2);
+      color: var(--ink);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .chat-input {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 11px 14px;
+      border: 1px solid var(--hair);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .chat-input:focus {
+      outline: 2px solid var(--accent-2);
+      outline-offset: -1px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .chat-log {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .chat-msg {
+      font-size: 13px;
+      color: var(--ink2);
+      background: var(--paper);
+      border: 1px solid var(--hair);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-msg-time {
+      font-size: 11px;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    /* Agenda Table */
+    .sec {
+      margin-top: 32px;
+    }
+
+    table.agenda-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.agenda-table thead th {
+      text-align: left;
+      vertical-align: bottom;
+      padding: 16px 24px 14px 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 600;
+      font-size: 28px;
+      line-height: 1.15;
+      letter-spacing: -0.015em;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    table.agenda-table thead th:last-child {
+      padding-right: 0;
+      padding-left: 24px;
+    }
+
+    .th-luana {
+      border-top: 4px solid var(--accent);
+      color: var(--accent-text);
+    }
+
+    .th-paulo {
+      border-top: 4px solid var(--accent-2);
+      color: var(--accent-2-text);
+    }
+
+    .person-sub {
+      display: block;
+      margin-top: 4px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mute);
+      letter-spacing: 0;
+    }
+
+    table.agenda-table tbody td {
+      vertical-align: top;
+      padding: 20px 24px 24px 0;
+      border-bottom: 1px solid var(--hair);
+      width: 50%;
+    }
+
+    table.agenda-table tbody td:last-child {
+      padding-right: 0;
+      padding-left: 24px;
+      border-left: 1px solid var(--hair);
+    }
+
+    .task-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--hair);
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-btn {
+      appearance: none;
+      flex-shrink: 0;
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+
+    .check-luana {
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+    }
+
+    .check-luana.done {
+      background: var(--accent);
+    }
+
+    .check-paulo {
+      border: 2px solid var(--accent-2);
+      border-radius: 3px;
+    }
+
+    .check-paulo.done {
+      background: var(--accent-2);
+    }
+
+    .check-shared {
+      border: 2px solid var(--ink2);
+      border-radius: 2px;
+      transform: rotate(45deg);
+      width: 13px;
+      height: 13px;
+      margin-top: 6px;
+    }
+
+    .check-shared.done {
+      background: var(--ink2);
+    }
+
+    .task-text {
+      font-size: 16px;
+      color: var(--ink2);
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .task-text.done {
+      text-decoration: line-through;
+      color: var(--mute);
+    }
+
+    .task-actions {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--mute);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface);
+      border-color: var(--hair);
+      color: var(--ink);
+    }
+
+    .icon-btn.del:hover {
+      color: var(--accent-text);
+      background: var(--tint-1);
+      border-color: #E7C8CE;
+    }
+
+    .edit-row {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .edit-input {
+      flex: 1;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 6px 10px;
+      border: 1px solid var(--accent-2);
+      border-radius: 7px;
+      color: var(--ink);
+    }
+
+    .empty-msg {
+      margin: 6px 0;
+      font-size: 14px;
+      color: var(--mute);
+      font-style: italic;
+    }
+
+    /* Shared Strip */
+    .shared-strip {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hair);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .shared-title {
+      grid-column: 1 / 5;
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 500;
+      font-size: 24px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .shared-body {
+      grid-column: 5 / -1;
+    }
+
+    /* History View */
+    .history-panel {
+      margin-top: 28px;
+    }
+
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .history-day {
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: var(--paper);
+    }
+
+    .history-day-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .history-day-title {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .history-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .history-col h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .history-col.luana h4 { color: var(--accent-text); }
+    .history-col.paulo h4 { color: var(--accent-2-text); }
+    .history-col.shared h4 { color: var(--ink2); }
+
+    .history-col ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 14px;
+      color: var(--ink2);
+    }
+
+    .history-col li.done {
+      text-decoration: line-through;
+      color: var(--mute);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 20, 24, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink2);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border: 1px solid var(--hair);
+      border-radius: 9px;
+      color: var(--ink);
+    }
+
+    .modal-steps {
+      margin: 14px 0;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--ink2);
+    }
+
+    .modal-steps ol {
+      margin: 6px 0 0 0;
+      padding-left: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 70;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      table.agenda-table,
+      table.agenda-table thead,
+      table.agenda-table tbody,
+      table.agenda-table tr,
+      table.agenda-table th,
+      table.agenda-table td {
+        display: block;
+        width: 100%;
+      }
+
+      table.agenda-table thead th:last-child,
+      table.agenda-table tbody td:last-child {
+        padding-left: 0;
+        border-left: none;
+      }
+
+      .shared-title,
+      .shared-body {
+        grid-column: 1 / -1;
+      }
+
+      .history-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-form {
+        flex-direction: column;
+      }
+
+      .header-right {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="header-copy">
+        <div class="date-bar">
+          <p class="date-line" id="dateLabel">Segunda-feira, 7 de dezembro de 2026</p>
+          <div class="date-controls">
+            <button type="button" class="btn-ghost" id="prevDayBtn" title="Dia anterior">&larr;</button>
+            <input type="date" class="date-input" id="datePicker" aria-label="Selecionar data" />
+            <button type="button" class="btn-ghost" id="nextDayBtn" title="Próximo dia">&rarr;</button>
+            <button type="button" class="btn-ghost" id="todayBtn">Hoje</button>
+          </div>
+        </div>
+        <h1>Agenda Diária — Luana &amp; Paulo</h1>
+      </div>
+      <div class="header-right">
+        <svg class="header-motif" viewBox="0 0 132 76" fill="none" aria-hidden="true">
+          <circle cx="46" cy="38" r="28" stroke="#7A1C2E" stroke-width="2.5" fill="#FAF2F4" />
+          <circle cx="86" cy="38" r="28" stroke="#1E3F7A" stroke-width="2.5" fill="#F3F6FA" fill-opacity="0.72" />
+          <line x1="66" y1="12" x2="66" y2="64" stroke="#111418" stroke-width="1.5" stroke-dasharray="3 3" />
+        </svg>
+        <button type="button" class="sync-pill" id="openSyncBtn">
+          <span class="sync-dot"></span>
+          <span id="syncStatusText">Modo local · Conectar GitHub</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="nav-bar">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabAgenda" role="tab" aria-selected="true">Agenda do dia</button>
+        <button type="button" class="tab-btn" id="tabHistory" role="tab" aria-selected="false">Histórico do mês</button>
+      </div>
+      <div class="export-actions">
+        <button type="button" class="btn-ghost" id="syncNowBtn" title="Sincronizar com GitHub agora">Sincronizar</button>
+        <button type="button" class="btn-ghost" id="copyTextBtn">Copiar texto</button>
+        <button type="button" class="btn-ghost" id="exportCsvBtn">Exportar CSV</button>
+        <button type="button" class="btn-ghost" id="exportJsonBtn">Exportar JSON</button>
+        <label class="btn-ghost" style="cursor:pointer;">
+          Importar JSON
+          <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- VIEW: AGENDA DO DIA -->
+    <div id="agendaView">
+      <section class="chat-box" aria-label="Chat rápido para adicionar tarefas">
+        <div class="chat-header">
+          <div>
+            <p class="chat-title">Chat rápido da agenda</p>
+            <p class="chat-hint">Digite tarefas separadas por ponto e vírgula (;) ou use prefixos como <strong>Luana:</strong>, <strong>Paulo:</strong> ou <strong>Juntos:</strong></p>
+          </div>
+          <div class="target-pills" role="group" aria-label="Destinatário padrão">
+            <button type="button" class="pill-btn active-luana" data-target="luana">Luana</button>
+            <button type="button" class="pill-btn" data-target="paulo">Paulo</button>
+            <button type="button" class="pill-btn" data-target="shared">Em conjunto</button>
+          </div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" class="chat-input" id="chatInput" placeholder="Ex.: Luana: revisar roteiro; gravar stories — ou Paulo: enviar orçamento" autocomplete="off" />
+          <button type="submit" class="btn-primary">Adicionar</button>
+        </form>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      </section>
+
+      <section class="sec" aria-label="Tarefas do dia">
+        <table class="agenda-table">
+          <thead>
+            <tr>
+              <th class="th-luana" scope="col">
+                Luana
+                <span class="person-sub" id="luanaCount">0 tarefas</span>
+              </th>
+              <th class="th-paulo" scope="col">
+                Paulo
+                <span class="person-sub" id="pauloCount">0 tarefas</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <ul class="task-list" id="luanaList"></ul>
+              </td>
+              <td>
+                <ul class="task-list" id="pauloList"></ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="shared-strip" aria-label="Em conjunto ou observações">
+        <h2 class="shared-title">Em conjunto &amp; notas</h2>
+        <div class="shared-body">
+          <ul class="task-list" id="sharedList"></ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW: HISTÓRICO DO MÊS -->
+    <div id="historyView" class="history-panel hidden">
+      <div class="history-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label for="monthFilter" style="font-weight:600;font-size:14px;">Mês de referência:</label>
+          <input type="month" id="monthFilter" class="date-input" />
+        </div>
+        <span class="date-line" id="historySummary">0 dias registrados</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </main>
+
+  <!-- MODAL: CONFIGURAÇÃO GITHUB GIST -->
+  <div class="modal-backdrop hidden" id="syncModal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="syncModalTitle">Sincronizar via GitHub Gist</h2>
+        <button type="button" class="btn-ghost" id="closeSyncBtn">Fechar</button>
+      </div>
+      <p style="margin:0 0 14px 0;font-size:14px;color:var(--ink2);">
+        Conecte esta página a um <strong>GitHub Gist</strong> secreto para que as tarefas fiquem salvas na sua conta e sincronizadas entre o seu aparelho e o do Paulo.
+      </p>
+      <form id="syncForm">
+        <div class="field">
+          <label for="gistIdInput">ID do Gist (código no final da URL do Gist)</label>
+          <input type="text" id="gistIdInput" placeholder="Ex.: a1b2c3d4e5f6g7h8i9j0" />
+        </div>
+        <div class="field">
+          <label for="tokenInput">Token do GitHub (Personal Access Token com permissão gist)</label>
+          <input type="password" id="tokenInput" placeholder="ghp_... ou github_pat_..." />
+        </div>
+        <div class="modal-steps">
+          <strong>Resumo rápido:</strong>
+          <ol>
+            <li>Em <strong>gist.github.com</strong>, crie um Gist secreto com o arquivo <code>agenda.json</code> contendo <code>{}</code> e copie o ID da URL.</li>
+            <li>Em <strong>GitHub &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens (classic)</strong>, gere um token marcando apenas a opção <code>gist</code>.</li>
+            <li>Cole os dois acima e clique em <strong>Conectar e Sincronizar</strong>. Envie o link gerado pelo botão abaixo apenas no privado para o Paulo.</li>
+          </ol>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="disconnectSyncBtn">Usar só local</button>
+          <button type="button" class="btn-ghost" id="copyShareLinkBtn">Copiar link para o Paulo</button>
+          <button type="submit" class="btn-primary">Conectar e Sincronizar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'agenda_luana_paulo_v1';
+      const SYNC_KEY = 'agenda_luana_paulo_github_v1';
+      const GIST_FILENAME = 'agenda.json';
+      const TODAY_STR = '2026-12-07';
+
+      const defaultData = {
+        '2026-12-07': {
+          luana: [
+            { id: 't1', text: 'Buscar sobre as IAs que vamos usar', done: false },
+            { id: 't2', text: 'Buscar ideias de post para o Instagram', done: false }
+          ],
+          paulo: [],
+          shared: []
+        }
+      };
+
+      let store = loadStore();
+      let syncConfig = loadSyncConfig();
+      let currentDate = TODAY_STR;
+      let activeTarget = 'luana';
+      let editingKey = null;
+      let pollTimer = null;
+
+      const el = {
+        dateLabel: document.getElementById('dateLabel'),
+        datePicker: document.getElementById('datePicker'),
+        prevDayBtn: document.getElementById('prevDayBtn'),
+        nextDayBtn: document.getElementById('nextDayBtn'),
+        todayBtn: document.getElementById('todayBtn'),
+        tabAgenda: document.getElementById('tabAgenda'),
+        tabHistory: document.getElementById('tabHistory'),
+        agendaView: document.getElementById('agendaView'),
+        historyView: document.getElementById('historyView'),
+        chatForm: document.getElementById('chatForm'),
+        chatInput: document.getElementById('chatInput'),
+        chatLog: document.getElementById('chatLog'),
+        luanaList: document.getElementById('luanaList'),
+        pauloList: document.getElementById('pauloList'),
+        sharedList: document.getElementById('sharedList'),
+        luanaCount: document.getElementById('luanaCount'),
+        pauloCount: document.getElementById('pauloCount'),
+        monthFilter: document.getElementById('monthFilter'),
+        historySummary: document.getElementById('historySummary'),
+        historyList: document.getElementById('historyList'),
+        copyTextBtn: document.getElementById('copyTextBtn'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        importJsonInput: document.getElementById('importJsonInput'),
+        openSyncBtn: document.getElementById('openSyncBtn'),
+        syncStatusText: document.getElementById('syncStatusText'),
+        syncNowBtn: document.getElementById('syncNowBtn'),
+        syncModal: document.getElementById('syncModal'),
+        closeSyncBtn: document.getElementById('closeSyncBtn'),
+        syncForm: document.getElementById('syncForm'),
+        gistIdInput: document.getElementById('gistIdInput'),
+        tokenInput: document.getElementById('tokenInput'),
+        disconnectSyncBtn: document.getElementById('disconnectSyncBtn'),
+        copyShareLinkBtn: document.getElementById('copyShareLinkBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (!parsed[TODAY_STR]) {
+                parsed[TODAY_STR] = JSON.parse(JSON.stringify(defaultData[TODAY_STR]));
+              }
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+
+      function saveStore(skipPush) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {}
+        if (!skipPush && syncConfig.gistId && syncConfig.token) {
+          pushToGitHub();
+        }
+      }
+
+      function loadSyncConfig() {
+        let cfg = { gistId: '', token: '' };
+        try {
+          const raw = localStorage.getItem(SYNC_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.gistId && parsed.token) cfg = parsed;
+          }
+        } catch (e) {}
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const g = params.get('gist');
+          const t = params.get('token');
+          if (g && t) {
+            cfg.gistId = g.trim();
+            cfg.token = t.trim();
+            localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+          }
+        } catch (e) {}
+        return cfg;
+      }
+
+      function saveSyncConfig() {
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+        } catch (e) {}
+      }
+
+      function setSyncPill(state, text) {
+        el.openSyncBtn.classList.remove('online', 'error');
+        if (state === 'online') el.openSyncBtn.classList.add('online');
+        if (state === 'error') el.openSyncBtn.classList.add('error');
+        el.syncStatusText.textContent = text;
+      }
+
+      async function pullFromGitHub(silent) {
+        if (!syncConfig.gistId || !syncConfig.token) {
+          setSyncPill('local', 'Modo local · Conectar GitHub');
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+            method: 'GET',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${syncConfig.token}`
+            }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const gist = await res.json();
+          const files = gist.files || {};
+          const fileObj = files[GIST_FILENAME] || Object.values(files)[0];
+          if (fileObj && fileObj.content) {
+            const remote = JSON.parse(fileObj.content);
+            if (remote && typeof remote === 'object' && Object.keys(remote).length > 0) {
+              store = Object.assign({}, store, remote);
+              saveStore(true);
+              renderAgenda();
+              if (!el.historyView.classList.contains('hidden')) renderHistory();
+            } else {
+              await pushToGitHub();
+            }
+          } else {
+            await pushToGitHub();
+          }
+          setSyncPill('online', 'Online · GitHub sincronizado');
+          if (!silent) showToast('Sincronizado com o GitHub!');
+        } catch (err) {
+          setSyncPill('error', 'Erro no GitHub · Clique p/ ajustar');
+          if (!silent) showToast('Erro ao conectar ao Gist. Verifique ID e token.');
+        }
+      }
+
+      async function pushToGitHub() {
+        if (!syncConfig.gistId || !syncConfig.token) return;
+        try {
+          const payload = {
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(store, null, 2)
+              }
+            }
+          };
+          const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+            method: 'PATCH',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${syncConfig.token}`
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setSyncPill('online', 'Online · GitHub sincronizado');
+        } catch (err) {
+          setSyncPill('error', 'Erro ao salvar no GitHub');
+        }
+      }
+
+      function startPolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        if (syncConfig.gistId && syncConfig.token) {
+          pullFromGitHub(true);
+          pollTimer = setInterval(() => pullFromGitHub(true), 10000);
+        } else {
+          setSyncPill('local', 'Modo local · Conectar GitHub');
+        }
+      }
+
+      function ensureDay(dateStr) {
+        if (!store[dateStr]) {
+          store[dateStr] = { luana: [], paulo: [], shared: [] };
+        }
+        return store[dateStr];
+      }
+
+      function formatLongDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+
+      function shiftDate(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return yy + '-' + mm + '-' + dd;
+      }
+
+      function uid() {
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2400);
+      }
+
+      function addChatMessage(text) {
+        const item = document.createElement('div');
+        item.className = 'chat-msg';
+        const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const span = document.createElement('span');
+        span.textContent = text;
+        const time = document.createElement('span');
+        time.className = 'chat-msg-time';
+        time.textContent = now;
+        item.appendChild(span);
+        item.appendChild(time);
+        el.chatLog.prepend(item);
+      }
+
+      function parseAndAdd(rawInput) {
+        const clean = rawInput.trim();
+        if (!clean) return;
+
+        const lines = clean.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        let addedTotal = 0;
+        const summaryParts = [];
+        const day = ensureDay(currentDate);
+
+        lines.forEach(line => {
+          let target = activeTarget;
+          let content = line;
+
+          const prefixMatch = line.match(/^(luana|paulo|juntos|conjunto|em conjunto|notas)\s*[:\-]\s*(.+)$/i);
+          if (prefixMatch) {
+            const who = prefixMatch[1].toLowerCase();
+            if (who === 'luana') target = 'luana';
+            else if (who === 'paulo') target = 'paulo';
+            else target = 'shared';
+            content = prefixMatch[2].trim();
+          }
+
+          const tasks = content.split(';').map(t => t.trim()).filter(Boolean);
+          tasks.forEach(t => {
+            day[target].push({ id: uid(), text: t, done: false });
+            addedTotal++;
+          });
+
+          const label = target === 'luana' ? 'Luana' : target === 'paulo' ? 'Paulo' : 'Em conjunto';
+          summaryParts.push(tasks.length + ' para ' + label);
+        });
+
+        if (addedTotal > 0) {
+          saveStore();
+          renderAgenda();
+          addChatMessage('Adicionado: ' + summaryParts.join(' · '));
+        }
+      }
+
+      function renderTaskList(container, person, items) {
+        container.innerHTML = '';
+        if (!items || items.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-msg';
+          empty.textContent = person === 'shared'
+            ? 'Nenhum compromisso conjunto ou nota para este dia.'
+            : 'Nenhuma tarefa registrada ainda.';
+          container.appendChild(empty);
+          return;
+        }
+
+        items.forEach(task => {
+          const li = document.createElement('li');
+          li.className = 'task-item';
+
+          const isEditing = editingKey && editingKey.person === person && editingKey.id === task.id;
+
+          if (isEditing) {
+            const editRow = document.createElement('form');
+            editRow.className = 'edit-row';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'edit-input';
+            input.value = task.text;
+            input.setAttribute('aria-label', 'Editar tarefa');
+
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'submit';
+            saveBtn.className = 'btn-ghost';
+            saveBtn.textContent = 'Salvar';
+
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'btn-ghost';
+            cancelBtn.textContent = 'Cancelar';
+            cancelBtn.addEventListener('click', () => {
+              editingKey = null;
+              renderAgenda();
+            });
+
+            editRow.addEventListener('submit', (ev) => {
+              ev.preventDefault();
+              const val = input.value.trim();
+              if (val) {
+                task.text = val;
+                saveStore();
+              }
+              editingKey = null;
+              renderAgenda();
+            });
+
+            editRow.appendChild(input);
+            editRow.appendChild(saveBtn);
+            editRow.appendChild(cancelBtn);
+            li.appendChild(editRow);
+            container.appendChild(li);
+            setTimeout(() => input.focus(), 0);
+            return;
+          }
+
+          const left = document.createElement('div');
+          left.className = 'task-left';
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'check-btn check-' + person + (task.done ? ' done' : '');
+          checkBtn.setAttribute('aria-label', task.done ? 'Desmarcar tarefa' : 'Concluir tarefa');
+          checkBtn.addEventListener('click', () => {
+            task.done = !task.done;
+            saveStore();
+            renderAgenda();
+          });
+
+          const textSpan = document.createElement('span');
+          textSpan.className = 'task-text' + (task.done ? ' done' : '');
+          textSpan.textContent = task.text;
+
+          left.appendChild(checkBtn);
+          left.appendChild(textSpan);
+
+          const actions = document.createElement('div');
+          actions.className = 'task-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'icon-btn';
+          editBtn.textContent = 'Editar';
+          editBtn.setAttribute('aria-label', 'Editar tarefa');
+          editBtn.addEventListener('click', () => {
+            editingKey = { person, id: task.id };
+            renderAgenda();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'icon-btn del';
+          delBtn.textContent = 'Excluir';
+          delBtn.setAttribute('aria-label', 'Excluir tarefa');
+          delBtn.addEventListener('click', () => {
+            const day = ensureDay(currentDate);
+            day[person] = day[person].filter(t => t.id !== task.id);
+            saveStore();
+            renderAgenda();
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          li.appendChild(left);
+          li.appendChild(actions);
+          container.appendChild(li);
+        });
+      }
+
+      function countLabel(items) {
+        if (!items || items.length === 0) return '0 tarefas';
+        const done = items.filter(t => t.done).length;
+        const total = items.length;
+        const word = total === 1 ? 'tarefa' : 'tarefas';
+        return done > 0 ? `${total} ${word} (${done} concluída${done > 1 ? 's' : ''})` : `${total} ${word}`;
+      }
+
+      function renderAgenda() {
+        el.dateLabel.textContent = formatLongDate(currentDate);
+        el.datePicker.value = currentDate;
+        const day = ensureDay(currentDate);
+        renderTaskList(el.luanaList, 'luana', day.luana);
+        renderTaskList(el.pauloList, 'paulo', day.paulo);
+        renderTaskList(el.sharedList, 'shared', day.shared);
+        el.luanaCount.textContent = countLabel(day.luana);
+        el.pauloCount.textContent = countLabel(day.paulo);
+      }
+
+      function renderHistory() {
+        const monthVal = el.monthFilter.value || currentDate.slice(0, 7);
+        el.monthFilter.value = monthVal;
+
+        const dates = Object.keys(store)
+          .filter(d => d.startsWith(monthVal))
+          .filter(d => {
+            const day = store[d];
+            return (day.luana && day.luana.length) || (day.paulo && day.paulo.length) || (day.shared && day.shared.length);
+          })
+          .sort((a, b) => b.localeCompare(a));
+
+        el.historySummary.textContent = dates.length === 1 ? '1 dia registrado' : `${dates.length} dias registrados`;
+        el.historyList.innerHTML = '';
+
+        if (dates.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-msg';
+          empty.textContent = 'Nenhuma tarefa registrada neste mês ainda.';
+          el.historyList.appendChild(empty);
+          return;
+        }
+
+        dates.forEach(d => {
+          const day = store[d];
+          const card = document.createElement('div');
+          card.className = 'history-day';
+
+          const head = document.createElement('div');
+          head.className = 'history-day-head';
+
+          const title = document.createElement('h3');
+          title.className = 'history-day-title';
+          title.textContent = formatLongDate(d);
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'btn-ghost';
+          openBtn.textContent = 'Abrir este dia';
+          openBtn.addEventListener('click', () => {
+            currentDate = d;
+            switchTab('agenda');
+            renderAgenda();
+          });
+
+          head.appendChild(title);
+          head.appendChild(openBtn);
+          card.appendChild(head);
+
+          const cols = document.createElement('div');
+          cols.className = 'history-cols';
+
+          [
+            { key: 'luana', label: 'Luana' },
+            { key: 'paulo', label: 'Paulo' },
+            { key: 'shared', label: 'Em conjunto' }
+          ].forEach(colInfo => {
+            const col = document.createElement('div');
+            col.className = 'history-col ' + colInfo.key;
+            const h4 = document.createElement('h4');
+            h4.textContent = colInfo.label;
+            col.appendChild(h4);
+
+            const items = day[colInfo.key] || [];
+            if (items.length === 0) {
+              const p = document.createElement('p');
+              p.className = 'empty-msg';
+              p.textContent = '—';
+              col.appendChild(p);
+            } else {
+              const ul = document.createElement('ul');
+              items.forEach(t => {
+                const li = document.createElement('li');
+                if (t.done) li.className = 'done';
+                li.textContent = t.text;
+                ul.appendChild(li);
+              });
+              col.appendChild(ul);
+            }
+            cols.appendChild(col);
+          });
+
+          card.appendChild(cols);
+          el.historyList.appendChild(card);
+        });
+      }
+
+      function switchTab(tab) {
+        const isAgenda = tab === 'agenda';
+        el.tabAgenda.classList.toggle('active', isAgenda);
+        el.tabHistory.classList.toggle('active', !isAgenda);
+        el.tabAgenda.setAttribute('aria-selected', String(isAgenda));
+        el.tabHistory.setAttribute('aria-selected', String(!isAgenda));
+        el.agendaView.classList.toggle('hidden', !isAgenda);
+        el.historyView.classList.toggle('hidden', isAgenda);
+        if (!isAgenda) renderHistory();
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const okText = successMsg || 'Resumo copiado!';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(okText)).catch(() => fallbackCopy(text, okText));
+        } else {
+          fallbackCopy(text, okText);
+        }
+      }
+
+      function fallbackCopy(text, okText) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okText);
+        } catch (e) {
+          showToast('Não foi possível copiar.');
+        }
+        ta.remove();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTarget = btn.getAttribute('data-target');
+          document.querySelectorAll('.pill-btn').forEach(b => {
+            b.classList.remove('active-luana', 'active-paulo', 'active-shared');
+          });
+          btn.classList.add('active-' + activeTarget);
+          el.chatInput.focus();
+        });
+      });
+
+      el.chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        parseAndAdd(el.chatInput.value);
+        el.chatInput.value = '';
+      });
+
+      el.prevDayBtn.addEventListener('click', () => {
+        currentDate = shiftDate(currentDate, -1);
+        editingKey = null;
+        renderAgenda();
+      });
+
+      el.nextDayBtn.addEventListener('click', () => {
+        currentDate = shiftDate(currentDate, 1);
+        editingKey = null;
+        renderAgenda();
+      });
+
+      el.todayBtn.addEventListener('click', () => {
+        currentDate = TODAY_STR;
+        editingKey = null;
+        renderAgenda();
+      });
+
+      el.datePicker.addEventListener('change', (e) => {
+        if (e.target.value) {
+          currentDate = e.target.value;
+          editingKey = null;
+          renderAgenda();
+        }
+      });
+
+      el.tabAgenda.addEventListener('click', () => switchTab('agenda'));
+      el.tabHistory.addEventListener('click', () => switchTab('history'));
+      el.monthFilter.addEventListener('change', renderHistory);
+
+      el.syncNowBtn.addEventListener('click', () => {
+        if (!syncConfig.gistId || !syncConfig.token) {
+          el.gistIdInput.value = syncConfig.gistId || '';
+          el.tokenInput.value = syncConfig.token || '';
+          el.syncModal.classList.remove('hidden');
+        } else {
+          pullFromGitHub(false);
+        }
+      });
+
+      el.openSyncBtn.addEventListener('click', () => {
+        el.gistIdInput.value = syncConfig.gistId || '';
+        el.tokenInput.value = syncConfig.token || '';
+        el.syncModal.classList.remove('hidden');
+      });
+
+      el.closeSyncBtn.addEventListener('click', () => {
+        el.syncModal.classList.add('hidden');
+      });
+
+      el.syncModal.addEventListener('click', (e) => {
+        if (e.target === el.syncModal) el.syncModal.classList.add('hidden');
+      });
+
+      el.syncForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let rawGist = el.gistIdInput.value.trim();
+        if (rawGist.includes('/')) {
+          rawGist = rawGist.replace(/\/+$/, '').split('/').pop();
+        }
+        const token = el.tokenInput.value.trim();
+        if (!rawGist || !token) {
+          showToast('Preencha o ID do Gist e o Token.');
+          return;
+        }
+        syncConfig = { gistId: rawGist, token: token };
+        saveSyncConfig();
+        el.syncModal.classList.add('hidden');
+        startPolling();
+      });
+
+      el.disconnectSyncBtn.addEventListener('click', () => {
+        syncConfig = { gistId: '', token: '' };
+        saveSyncConfig();
+        if (pollTimer) clearInterval(pollTimer);
+        setSyncPill('local', 'Modo local · Conectar GitHub');
+        el.syncModal.classList.add('hidden');
+        showToast('Modo local ativado.');
+      });
+
+      el.copyShareLinkBtn.addEventListener('click', () => {
+        let rawGist = el.gistIdInput.value.trim();
+        if (rawGist.includes('/')) {
+          rawGist = rawGist.replace(/\/+$/, '').split('/').pop();
+        }
+        const token = el.tokenInput.value.trim();
+        if (!rawGist || !token) {
+          showToast('Preencha o ID do Gist e o Token primeiro.');
+          return;
+        }
+        const baseHref = window.location.href.split('?')[0];
+        const shareUrl = `${baseHref}?gist=${encodeURIComponent(rawGist)}&token=${encodeURIComponent(token)}`;
+        copyToClipboard(shareUrl, 'Link privado copiado para o Paulo!');
+      });
+
+      el.copyTextBtn.addEventListener('click', () => {
+        const day = ensureDay(currentDate);
+        const lines = [`Agenda — ${formatLongDate(currentDate)}`, ''];
+        lines.push('Luana:');
+        (day.luana.length ? day.luana : [{ text: 'Sem tarefas', done: false }]).forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
+        lines.push('', 'Paulo:');
+        (day.paulo.length ? day.paulo : [{ text: 'Sem tarefas', done: false }]).forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
+        if (day.shared.length) {
+          lines.push('', 'Em conjunto & notas:');
+          day.shared.forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
+        }
+        copyToClipboard(lines.join('\n'));
+      });
+
+      el.exportCsvBtn.addEventListener('click', () => {
+        const monthVal = el.monthFilter.value || currentDate.slice(0, 7);
+        const rows = [['Data', 'Pessoa', 'Tarefa', 'Concluida']];
+        Object.keys(store).sort().forEach(d => {
+          if (!d.startsWith(monthVal)) return;
+          const day = store[d];
+          [
+            ['Luana', day.luana || []],
+            ['Paulo', day.paulo || []],
+            ['Em conjunto', day.shared || []]
+          ].forEach(([who, list]) => {
+            list.forEach(t => {
+              const esc = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+              rows.push([esc(d), esc(who), esc(t.text), esc(t.done ? 'Sim' : 'Não')]);
+            });
+          });
+        });
+        downloadFile(`agenda-${monthVal}.csv`, '\uFEFF' + rows.map(r => r.join(',')).join('\n'), 'text/csv;charset=utf-8');
+        showToast('CSV exportado!');
+      });
+
+      el.exportJsonBtn.addEventListener('click', () => {
+        downloadFile('agenda-luana-paulo-historico.json', JSON.stringify(store, null, 2), 'application/json');
+        showToast('Histórico JSON exportado!');
+      });
+
+      el.importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && typeof imported === 'object') {
+              store = Object.assign({}, store, imported);
+              saveStore();
+              renderAgenda();
+              if (!el.historyView.classList.contains('hidden')) renderHistory();
+              showToast('Histórico importado com sucesso!');
+            }
+          } catch (err) {
+            showToast('Arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Init
+      el.monthFilter.value = currentDate.slice(0, 7);
+      renderAgenda();
+      startPolling();
+    })();
+  </script>
+</body>
+</html>
