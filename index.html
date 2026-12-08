@@ -231,9 +231,17 @@
       gap: 8px;
     }
 
+    /* Top Workspace Grid (Chat + Mini Calendar) */
+    .top-workspace {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
     /* Quick Chat Box */
     .chat-box {
-      margin-top: 24px;
       background: var(--surface);
       border: 1px solid var(--hair);
       border-radius: 14px;
@@ -368,6 +376,166 @@
       font-size: 11px;
       color: var(--mute);
       white-space: nowrap;
+    }
+
+    /* Mini Calendar */
+    .cal-card {
+      background: var(--paper);
+      border: 1px solid var(--hair);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .cal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav-btn {
+      appearance: none;
+      border: 1px solid var(--hair);
+      background: var(--surface);
+      color: var(--ink2);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .cal-nav-btn:hover {
+      background: #ECEFF3;
+    }
+
+    .cal-month-label {
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .cal-month-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      text-transform: lowercase;
+    }
+
+    .cal-year {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--mute);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink2);
+      margin-bottom: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      row-gap: 4px;
+      column-gap: 2px;
+    }
+
+    .cal-day {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 38px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.12s;
+    }
+
+    .cal-day:hover {
+      background: var(--surface);
+    }
+
+    .cal-day-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .cal-day.is-today .cal-day-num {
+      border: 1.5px solid var(--ink2);
+      font-weight: 700;
+    }
+
+    .cal-day.is-selected .cal-day-num {
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 700;
+      border-color: var(--ink);
+    }
+
+    .cal-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 6px;
+      margin-top: 2px;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .cal-dot.luana {
+      background: var(--accent);
+    }
+
+    .cal-dot.paulo {
+      background: var(--accent-2);
+    }
+
+    .cal-dot.shared {
+      background: var(--mute);
+    }
+
+    .cal-legend {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hair);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     /* Agenda Table */
@@ -778,6 +946,12 @@
       display: none !important;
     }
 
+    @media (max-width: 860px) {
+      .top-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 760px) {
       table.agenda-table,
       table.agenda-table thead,
@@ -819,7 +993,7 @@
     <header class="header">
       <div class="header-copy">
         <div class="date-bar">
-          <p class="date-line" id="dateLabel">Segunda-feira, 7 de dezembro de 2026</p>
+          <p class="date-line" id="dateLabel">Hoje</p>
           <div class="date-controls">
             <button type="button" class="btn-ghost" id="prevDayBtn" title="Dia anterior">&larr;</button>
             <input type="date" class="date-input" id="datePicker" aria-label="Selecionar data" />
@@ -861,24 +1035,47 @@
 
     <!-- VIEW: AGENDA DO DIA -->
     <div id="agendaView">
-      <section class="chat-box" aria-label="Chat rápido para adicionar tarefas">
-        <div class="chat-header">
-          <div>
-            <p class="chat-title">Chat rápido da agenda</p>
-            <p class="chat-hint">Digite tarefas separadas por ponto e vírgula (;) ou use prefixos como <strong>Luana:</strong>, <strong>Paulo:</strong> ou <strong>Juntos:</strong></p>
+      <div class="top-workspace">
+        <section class="chat-box" aria-label="Chat rápido para adicionar tarefas">
+          <div class="chat-header">
+            <div>
+              <p class="chat-title">Chat rápido da agenda</p>
+              <p class="chat-hint">Digite tarefas separadas por ponto e vírgula (;) ou use prefixos como <strong>Luana:</strong>, <strong>Paulo:</strong> ou <strong>Juntos:</strong></p>
+            </div>
+            <div class="target-pills" role="group" aria-label="Destinatário padrão">
+              <button type="button" class="pill-btn active-luana" data-target="luana">Luana</button>
+              <button type="button" class="pill-btn" data-target="paulo">Paulo</button>
+              <button type="button" class="pill-btn" data-target="shared">Em conjunto</button>
+            </div>
           </div>
-          <div class="target-pills" role="group" aria-label="Destinatário padrão">
-            <button type="button" class="pill-btn active-luana" data-target="luana">Luana</button>
-            <button type="button" class="pill-btn" data-target="paulo">Paulo</button>
-            <button type="button" class="pill-btn" data-target="shared">Em conjunto</button>
+          <form class="chat-form" id="chatForm">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ex.: Luana: revisar roteiro; gravar stories — ou Paulo: enviar orçamento" autocomplete="off" />
+            <button type="submit" class="btn-primary">Adicionar</button>
+          </form>
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        </section>
+
+        <!-- MINI CALENDÁRIO MENSAL -->
+        <aside class="cal-card" aria-label="Calendário do mês">
+          <div class="cal-top">
+            <button type="button" class="cal-nav-btn" id="calPrevMonth" aria-label="Mês anterior">&#9664;</button>
+            <div class="cal-month-label">
+              <span class="cal-month-name" id="calMonthName">dezembro</span>
+              <span class="cal-year" id="calYear">2026</span>
+            </div>
+            <button type="button" class="cal-nav-btn" id="calNextMonth" aria-label="Próximo mês">&#9654;</button>
           </div>
-        </div>
-        <form class="chat-form" id="chatForm">
-          <input type="text" class="chat-input" id="chatInput" placeholder="Ex.: Luana: revisar roteiro; gravar stories — ou Paulo: enviar orçamento" autocomplete="off" />
-          <button type="submit" class="btn-primary">Adicionar</button>
-        </form>
-        <div class="chat-log" id="chatLog" aria-live="polite"></div>
-      </section>
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+          </div>
+          <div class="cal-days" id="calDays"></div>
+          <div class="cal-legend">
+            <span class="cal-legend-item"><span class="cal-dot luana"></span> Luana</span>
+            <span class="cal-legend-item"><span class="cal-dot paulo"></span> Paulo</span>
+            <span class="cal-legend-item"><span class="cal-dot shared"></span> Em conjunto</span>
+          </div>
+        </aside>
+      </div>
 
       <section class="sec" aria-label="Tarefas do dia">
         <table class="agenda-table">
@@ -971,7 +1168,14 @@
       const STORAGE_KEY = 'agenda_luana_paulo_v1';
       const SYNC_KEY = 'agenda_luana_paulo_github_v1';
       const GIST_FILENAME = 'agenda.json';
-      const TODAY_STR = '2026-12-07';
+
+      function getTodayStr() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
 
       const defaultData = {
         '2026-12-07': {
@@ -986,7 +1190,9 @@
 
       let store = loadStore();
       let syncConfig = loadSyncConfig();
-      let currentDate = TODAY_STR;
+      let currentDate = getTodayStr();
+      let calViewYear = Number(currentDate.slice(0, 4));
+      let calViewMonth = Number(currentDate.slice(5, 7)) - 1; // 0-indexed
       let activeTarget = 'luana';
       let editingKey = null;
       let pollTimer = null;
@@ -1009,6 +1215,11 @@
         sharedList: document.getElementById('sharedList'),
         luanaCount: document.getElementById('luanaCount'),
         pauloCount: document.getElementById('pauloCount'),
+        calPrevMonth: document.getElementById('calPrevMonth'),
+        calNextMonth: document.getElementById('calNextMonth'),
+        calMonthName: document.getElementById('calMonthName'),
+        calYear: document.getElementById('calYear'),
+        calDays: document.getElementById('calDays'),
         monthFilter: document.getElementById('monthFilter'),
         historySummary: document.getElementById('historySummary'),
         historyList: document.getElementById('historyList'),
@@ -1035,9 +1246,6 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              if (!parsed[TODAY_STR]) {
-                parsed[TODAY_STR] = JSON.parse(JSON.stringify(defaultData[TODAY_STR]));
-              }
               return parsed;
             }
           }
@@ -1189,6 +1397,11 @@
         const mm = String(dt.getMonth() + 1).padStart(2, '0');
         const dd = String(dt.getDate()).padStart(2, '0');
         return yy + '-' + mm + '-' + dd;
+      }
+
+      function syncCalViewToDate(dateStr) {
+        calViewYear = Number(dateStr.slice(0, 4));
+        calViewMonth = Number(dateStr.slice(5, 7)) - 1;
       }
 
       function uid() {
@@ -1378,6 +1591,76 @@
         return done > 0 ? `${total} ${word} (${done} concluída${done > 1 ? 's' : ''})` : `${total} ${word}`;
       }
 
+      function renderMiniCalendar() {
+        const monthDate = new Date(calViewYear, calViewMonth, 1);
+        const monthName = monthDate.toLocaleDateString('pt-BR', { month: 'long' });
+        el.calMonthName.textContent = monthName;
+        el.calYear.textContent = String(calViewYear);
+
+        el.calDays.innerHTML = '';
+
+        // Monday = 0 ... Sunday = 6
+        const jsDay = monthDate.getDay();
+        const startOffset = (jsDay + 6) % 7;
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const todayStr = getTodayStr();
+
+        for (let i = 0; i < startOffset; i++) {
+          const blank = document.createElement('div');
+          blank.setAttribute('aria-hidden', 'true');
+          el.calDays.appendChild(blank);
+        }
+
+        const mm = String(calViewMonth + 1).padStart(2, '0');
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dd = String(d).padStart(2, '0');
+          const dateStr = `${calViewYear}-${mm}-${dd}`;
+          const dayData = store[dateStr];
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          if (dateStr === todayStr) btn.classList.add('is-today');
+          if (dateStr === currentDate) btn.classList.add('is-selected');
+          btn.setAttribute('aria-label', formatLongDate(dateStr));
+
+          const num = document.createElement('span');
+          num.className = 'cal-day-num';
+          num.textContent = String(d);
+          btn.appendChild(num);
+
+          const dots = document.createElement('span');
+          dots.className = 'cal-dots';
+
+          if (dayData) {
+            if (dayData.luana && dayData.luana.length > 0) {
+              const dotL = document.createElement('span');
+              dotL.className = 'cal-dot luana';
+              dots.appendChild(dotL);
+            }
+            if (dayData.paulo && dayData.paulo.length > 0) {
+              const dotP = document.createElement('span');
+              dotP.className = 'cal-dot paulo';
+              dots.appendChild(dotP);
+            }
+            if (dayData.shared && dayData.shared.length > 0) {
+              const dotS = document.createElement('span');
+              dotS.className = 'cal-dot shared';
+              dots.appendChild(dotS);
+            }
+          }
+
+          btn.appendChild(dots);
+          btn.addEventListener('click', () => {
+            currentDate = dateStr;
+            editingKey = null;
+            renderAgenda();
+          });
+
+          el.calDays.appendChild(btn);
+        }
+      }
+
       function renderAgenda() {
         el.dateLabel.textContent = formatLongDate(currentDate);
         el.datePicker.value = currentDate;
@@ -1387,6 +1670,7 @@
         renderTaskList(el.sharedList, 'shared', day.shared);
         el.luanaCount.textContent = countLabel(day.luana);
         el.pauloCount.textContent = countLabel(day.paulo);
+        renderMiniCalendar();
       }
 
       function renderHistory() {
@@ -1430,6 +1714,7 @@
           openBtn.textContent = 'Abrir este dia';
           openBtn.addEventListener('click', () => {
             currentDate = d;
+            syncCalViewToDate(d);
             switchTab('agenda');
             renderAgenda();
           });
@@ -1544,18 +1829,21 @@
 
       el.prevDayBtn.addEventListener('click', () => {
         currentDate = shiftDate(currentDate, -1);
+        syncCalViewToDate(currentDate);
         editingKey = null;
         renderAgenda();
       });
 
       el.nextDayBtn.addEventListener('click', () => {
         currentDate = shiftDate(currentDate, 1);
+        syncCalViewToDate(currentDate);
         editingKey = null;
         renderAgenda();
       });
 
       el.todayBtn.addEventListener('click', () => {
-        currentDate = TODAY_STR;
+        currentDate = getTodayStr();
+        syncCalViewToDate(currentDate);
         editingKey = null;
         renderAgenda();
       });
@@ -1563,9 +1851,28 @@
       el.datePicker.addEventListener('change', (e) => {
         if (e.target.value) {
           currentDate = e.target.value;
+          syncCalViewToDate(currentDate);
           editingKey = null;
           renderAgenda();
         }
+      });
+
+      el.calPrevMonth.addEventListener('click', () => {
+        calViewMonth -= 1;
+        if (calViewMonth < 0) {
+          calViewMonth = 11;
+          calViewYear -= 1;
+        }
+        renderMiniCalendar();
+      });
+
+      el.calNextMonth.addEventListener('click', () => {
+        calViewMonth += 1;
+        if (calViewMonth > 11) {
+          calViewMonth = 0;
+          calViewYear += 1;
+        }
+        renderMiniCalendar();
       });
 
       el.tabAgenda.addEventListener('click', () => switchTab('agenda'));
