@@ -626,6 +626,15 @@
       min-width: 0;
     }
 
+    .task-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
     .check-btn {
       appearance: none;
       flex-shrink: 0;
@@ -676,12 +685,24 @@
       font-size: 16px;
       color: var(--ink2);
       word-break: break-word;
-      flex: 1;
     }
 
     .task-text.done {
       text-decoration: line-through;
       color: var(--mute);
+    }
+
+    .overdue-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #FFF3E8;
+      border: 1px solid #F2CFA8;
+      color: #8A4500;
+      white-space: nowrap;
     }
 
     .task-actions {
@@ -1192,9 +1213,9 @@
       let syncConfig = loadSyncConfig();
       let currentDate = getTodayStr();
       let calViewYear = Number(currentDate.slice(0, 4));
-      let calViewMonth = Number(currentDate.slice(5, 7)) - 1; // 0-indexed
+      let calViewMonth = Number(currentDate.slice(5, 7)) - 1;
       let activeTarget = 'luana';
-      let editingKey = null;
+      let editingKey = null; // { originDate, person, id }
       let pollTimer = null;
 
       const el = {
@@ -1390,6 +1411,12 @@
         });
       }
 
+      function formatShortDate(dateStr) {
+        const [y, m, d] = dateStr.split('-');
+        const curYear = currentDate.slice(0, 4);
+        return y === curYear ? `${d}/${m}` : `${d}/${m}/${y}`;
+      }
+
       function shiftDate(dateStr, deltaDays) {
         const [y, m, d] = dateStr.split('-').map(Number);
         const dt = new Date(y, m - 1, d + deltaDays);
@@ -1468,9 +1495,31 @@
         }
       }
 
-      function renderTaskList(container, person, items) {
+      // Collects current day's tasks + uncompleted tasks from earlier dates
+      function getTasksForView(person) {
+        const result = [];
+        const currentDay = ensureDay(currentDate);
+        (currentDay[person] || []).forEach(task => {
+          result.push({ task, originDate: currentDate, isOverdue: false });
+        });
+
+        Object.keys(store).sort().forEach(d => {
+          if (d >= currentDate) return;
+          const pastDay = store[d];
+          if (!pastDay || !pastDay[person]) return;
+          pastDay[person].forEach(task => {
+            if (!task.done) {
+              result.push({ task, originDate: d, isOverdue: true });
+            }
+          });
+        });
+
+        return result;
+      }
+
+      function renderTaskList(container, person, entries) {
         container.innerHTML = '';
-        if (!items || items.length === 0) {
+        if (!entries || entries.length === 0) {
           const empty = document.createElement('p');
           empty.className = 'empty-msg';
           empty.textContent = person === 'shared'
@@ -1480,11 +1529,15 @@
           return;
         }
 
-        items.forEach(task => {
+        entries.forEach(entry => {
+          const { task, originDate, isOverdue } = entry;
           const li = document.createElement('li');
           li.className = 'task-item';
 
-          const isEditing = editingKey && editingKey.person === person && editingKey.id === task.id;
+          const isEditing = editingKey &&
+            editingKey.originDate === originDate &&
+            editingKey.person === person &&
+            editingKey.id === task.id;
 
           if (isEditing) {
             const editRow = document.createElement('form');
@@ -1542,12 +1595,23 @@
             renderAgenda();
           });
 
+          const contentWrap = document.createElement('div');
+          contentWrap.className = 'task-content';
+
           const textSpan = document.createElement('span');
           textSpan.className = 'task-text' + (task.done ? ' done' : '');
           textSpan.textContent = task.text;
+          contentWrap.appendChild(textSpan);
+
+          if (isOverdue) {
+            const badge = document.createElement('span');
+            badge.className = 'overdue-badge';
+            badge.textContent = `Atrasada de ${formatShortDate(originDate)}`;
+            contentWrap.appendChild(badge);
+          }
 
           left.appendChild(checkBtn);
-          left.appendChild(textSpan);
+          left.appendChild(contentWrap);
 
           const actions = document.createElement('div');
           actions.className = 'task-actions';
@@ -1558,7 +1622,7 @@
           editBtn.textContent = 'Editar';
           editBtn.setAttribute('aria-label', 'Editar tarefa');
           editBtn.addEventListener('click', () => {
-            editingKey = { person, id: task.id };
+            editingKey = { originDate, person, id: task.id };
             renderAgenda();
           });
 
@@ -1568,8 +1632,8 @@
           delBtn.textContent = 'Excluir';
           delBtn.setAttribute('aria-label', 'Excluir tarefa');
           delBtn.addEventListener('click', () => {
-            const day = ensureDay(currentDate);
-            day[person] = day[person].filter(t => t.id !== task.id);
+            const targetDay = ensureDay(originDate);
+            targetDay[person] = targetDay[person].filter(t => t.id !== task.id);
             saveStore();
             renderAgenda();
           });
@@ -1583,12 +1647,16 @@
         });
       }
 
-      function countLabel(items) {
-        if (!items || items.length === 0) return '0 tarefas';
-        const done = items.filter(t => t.done).length;
-        const total = items.length;
+      function countLabel(entries) {
+        if (!entries || entries.length === 0) return '0 tarefas';
+        const total = entries.length;
+        const overdue = entries.filter(e => e.isOverdue).length;
+        const done = entries.filter(e => e.task.done).length;
         const word = total === 1 ? 'tarefa' : 'tarefas';
-        return done > 0 ? `${total} ${word} (${done} concluída${done > 1 ? 's' : ''})` : `${total} ${word}`;
+        const parts = [];
+        if (done > 0) parts.push(`${done} concluída${done > 1 ? 's' : ''}`);
+        if (overdue > 0) parts.push(`${overdue} atrasada${overdue > 1 ? 's' : ''}`);
+        return parts.length ? `${total} ${word} (${parts.join(' · ')})` : `${total} ${word}`;
       }
 
       function renderMiniCalendar() {
@@ -1599,7 +1667,6 @@
 
         el.calDays.innerHTML = '';
 
-        // Monday = 0 ... Sunday = 6
         const jsDay = monthDate.getDay();
         const startOffset = (jsDay + 6) % 7;
         const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
@@ -1664,12 +1731,14 @@
       function renderAgenda() {
         el.dateLabel.textContent = formatLongDate(currentDate);
         el.datePicker.value = currentDate;
-        const day = ensureDay(currentDate);
-        renderTaskList(el.luanaList, 'luana', day.luana);
-        renderTaskList(el.pauloList, 'paulo', day.paulo);
-        renderTaskList(el.sharedList, 'shared', day.shared);
-        el.luanaCount.textContent = countLabel(day.luana);
-        el.pauloCount.textContent = countLabel(day.paulo);
+        const luanaEntries = getTasksForView('luana');
+        const pauloEntries = getTasksForView('paulo');
+        const sharedEntries = getTasksForView('shared');
+        renderTaskList(el.luanaList, 'luana', luanaEntries);
+        renderTaskList(el.pauloList, 'paulo', pauloEntries);
+        renderTaskList(el.sharedList, 'shared', sharedEntries);
+        el.luanaCount.textContent = countLabel(luanaEntries);
+        el.pauloCount.textContent = countLabel(pauloEntries);
         renderMiniCalendar();
       }
 
@@ -1945,15 +2014,19 @@
       });
 
       el.copyTextBtn.addEventListener('click', () => {
-        const day = ensureDay(currentDate);
+        const luanaEntries = getTasksForView('luana');
+        const pauloEntries = getTasksForView('paulo');
+        const sharedEntries = getTasksForView('shared');
+        const formatEntry = (e) => `- [${e.task.done ? 'x' : ' '}] ${e.task.text}${e.isOverdue ? ` (atrasada de ${formatShortDate(e.originDate)})` : ''}`;
+
         const lines = [`Agenda — ${formatLongDate(currentDate)}`, ''];
         lines.push('Luana:');
-        (day.luana.length ? day.luana : [{ text: 'Sem tarefas', done: false }]).forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
+        (luanaEntries.length ? luanaEntries.map(formatEntry) : ['- Sem tarefas']).forEach(l => lines.push(l));
         lines.push('', 'Paulo:');
-        (day.paulo.length ? day.paulo : [{ text: 'Sem tarefas', done: false }]).forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
-        if (day.shared.length) {
+        (pauloEntries.length ? pauloEntries.map(formatEntry) : ['- Sem tarefas']).forEach(l => lines.push(l));
+        if (sharedEntries.length) {
           lines.push('', 'Em conjunto & notas:');
-          day.shared.forEach(t => lines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`));
+          sharedEntries.map(formatEntry).forEach(l => lines.push(l));
         }
         copyToClipboard(lines.join('\n'));
       });
